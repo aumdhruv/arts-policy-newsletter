@@ -1,0 +1,133 @@
+:root {
+  --bg: #fbf3e8;
+  --text: #2a211c;
+  --muted: #6f6259;
+  --rule: #e3d6c4;
+  --link: #a84a26;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Georgia, serif;
+  --sans: -apple-system, "Segoe UI", system-ui, sans-serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1815;
+    --text: #ece3d7;
+    --muted: #a99c8f;
+    --rule: #3d342d;
+    --link: #eb9a72;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { scrollbar-color: var(--rule) var(--bg); }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 18px/1.6 var(--serif);
+  -webkit-text-size-adjust: 100%;
+}
+
+.florals {
+  height: 160px;
+  background: #fbf3e8 url("florals.svg") repeat-x left center / auto 190px;
+  border-bottom: 1px solid var(--rule);
+}
+.page .florals { height: 76px; }
+
+main, .masthead, footer {
+  width: min(36rem, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.masthead {
+  padding-top: 40px;
+  margin-bottom: 28px;
+}
+.masthead a {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+a { color: var(--link); text-underline-offset: 2px; }
+
+.lede { font-size: 20px; margin: 0 0 28px; }
+
+h1 { font-size: 30px; line-height: 1.2; margin: 0; }
+h2 {
+  font-size: 19px;
+  margin: 40px 0 12px;
+}
+
+.dateline, .note, time, .back, footer {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--muted);
+}
+.dateline { margin: 6px 0 24px; }
+
+.issue p { margin: 0 0 16px; }
+
+.signup { margin: 0 0 8px; font-family: var(--sans); }
+.signup label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.signup .field { display: flex; gap: 8px; }
+.signup input[type="email"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 16px;
+  padding: 9px 10px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--muted);
+  border-radius: 2px;
+}
+.signup button {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 9px 18px;
+  color: var(--bg);
+  background: var(--text);
+  border: 1px solid var(--text);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.signup button:hover { background: var(--link); border-color: var(--link); }
+.signup input:focus-visible, .signup button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.issue + .signup { margin-top: 48px; }
+
+.archive { list-style: none; margin: 0; padding: 0; }
+.archive li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.back { margin: 32px 0 0; }
+
+footer { margin-top: 56px; padding-bottom: 40px; }
+footer p { margin: 0 0 6px; }
+.credit { font-size: 12px; opacity: .75; }
+main { padding-bottom: 56px; }
+
+@media (prefers-color-scheme: dark) {
+  .florals { border-bottom-color: transparent; }
+}
+
+@media (max-width: 480px) {
+  .florals { height: 110px; background-size: auto 150px; }
+  .page .florals { height: 56px; }
+  body { font-size: 17px; }
+  .masthead { padding-top: 28px; }
+  .signup .field { flex-direction: column; }
+}

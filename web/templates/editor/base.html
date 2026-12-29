@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}Editor{% endblock %} | {{ cfg.name }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='editor.css') }}">
+</head>
+<body>
+{% if counts is defined %}
+<header class="top">
+  <a class="name" href="{{ url_for('queue') }}">{{ cfg.name }}</a>
+  <nav>
+    <a href="{{ url_for('queue') }}" {% if request.endpoint == 'queue' %}aria-current="page"{% endif %}>Queue <span class="n" data-count="pending">{{ counts.get('pending', 0) }}</span></a>
+    <a href="{{ url_for('issue') }}" {% if request.endpoint == 'issue' %}aria-current="page"{% endif %}>Next issue <span class="n" data-count="approved">{{ counts.get('approved', 0) }}</span></a>
+    <a href="{{ url_for('sent') }}" {% if request.endpoint == 'sent' %}aria-current="page"{% endif %}>Sent</a>
+    <a href="{{ url_for('fetches') }}" {% if request.endpoint == 'fetches' %}aria-current="page"{% endif %}>Fetches</a>
+  </nav>
+  <div class="right">
+    <span class="status">
+      {% if running %}Fetching now{% elif last_run %}Last fetch {{ last_run.started_at | localtime }}{% endif %}
+    </span>
+    {% if can_fetch %}<form method="post" action="{{ url_for('run_fetch') }}">
+      <button type="submit" {% if running %}disabled{% endif %}>Fetch new items</button>
+    </form>{% endif %}
+    <form method="post" action="{{ url_for('logout') }}"><button type="submit" class="plain">Log out</button></form>
+  </div>
+</header>
+{% endif %}
+<main>
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,231 @@
+# Where the pipeline looks for stories.
+#
+# kind:
+#   rss               any RSS or Atom feed
+#   google_news       a news search, run on Google News (catches paywalled outlets' headlines too)
+#                     and Bing News (gives the outlet's own link and a few lines of text)
+#   courtlistener     a CourtListener opinion search (free, no key)
+#   federal_register  Federal Register documents from one agency, optionally with a search term
+#   imap              links from email alerts you forward to a mailbox (paid services, Google Alerts)
+#
+# filter = true means an item only gets in if it matches one of the keywords below.
+# Use it for broad feeds (trade press, Law360) so the queue isn't flooded.
+# Keywords match whole words, case ignored. A trailing * matches any ending ("licens*" matches license, licensing).
+
+keywords = [
+  "copyright*", "trademark*", "fair use", "infring*", "licens*", "right of publicity", "likeness",
+  "lawsuit*", "sue", "sues", "sued", "court*", "judge*", "ruling*", "appeal*", "settle*", "verdict", "jury",
+  "first amendment", "free speech", "censor*", "ban", "bans", "banned", "obscen*", "drag",
+  "endowment*", "nea", "neh", "imls", "grant*", "funding", "budget*", "cuts",
+  "visa*", "o-1", "p-1", "uscis", "immigration", "touring",
+  "congress*", "senate", "bill", "legislat*", "regulat*", "executive order", "fcc",
+  "artificial intelligence", "ai",
+]
+
+# Government and courts
+
+[[source]]
+name = "CourtListener: copyright in the arts"
+kind = "courtlistener"
+query = 'copyright AND (music OR song OR film OR artist OR author OR photograph OR painting OR sculpture OR theater)'
+type = "court"
+
+[[source]]
+name = "CourtListener: First Amendment and the arts"
+kind = "courtlistener"
+query = '"First Amendment" AND (artist OR film OR theater OR museum OR drag OR "book" OR library OR performance)'
+type = "court"
+
+[[source]]
+name = "CourtListener: VARA and moral rights"
+kind = "courtlistener"
+query = '"Visual Artists Rights Act" OR "moral rights"'
+type = "court"
+
+[[source]]
+name = "Federal Register: NEA"
+kind = "federal_register"
+agency = "national-endowment-for-the-arts"
+type = "government"
+
+[[source]]
+name = "Federal Register: NEH"
+kind = "federal_register"
+agency = "national-endowment-for-the-humanities"
+type = "government"
+
+[[source]]
+name = "Federal Register: IMLS"
+kind = "federal_register"
+agency = "institute-of-museum-and-library-services"
+type = "government"
+
+[[source]]
+name = "Federal Register: Copyright Office"
+kind = "federal_register"
+agency = "copyright-office-library-of-congress"
+type = "government"
+
+[[source]]
+name = "Federal Register: USCIS artist visas"
+kind = "federal_register"
+agency = "u-s-citizenship-and-immigration-services"
+term = "O-1 OR P-1 OR artists OR entertainers"
+type = "government"
+
+[[source]]
+name = "Copyright Office NewsNet"
+kind = "rss"
+url = "https://www.copyright.gov/rss/newsnet.xml"
+type = "government"
+
+[[source]]
+name = "National Endowment for the Arts"
+kind = "rss"
+url = "https://www.arts.gov/rss.xml"
+type = "government"
+
+# News searches (Google News lists paywalled outlets too; we only take the headline and link)
+
+[[source]]
+name = "News: arts endowments"
+kind = "google_news"
+query = '"National Endowment for the Arts" OR "National Endowment for the Humanities" OR "Institute of Museum and Library Services"'
+type = "news"
+
+[[source]]
+name = "News: public broadcasting funding"
+kind = "google_news"
+query = '"Corporation for Public Broadcasting" OR "arts funding" cuts'
+type = "news"
+
+[[source]]
+name = "News: artist visas"
+kind = "google_news"
+query = '"O-1 visa" OR "P-1 visa" OR "artist visa" OR (musicians visa USCIS)'
+type = "news"
+
+[[source]]
+name = "News: copyright lawsuits"
+kind = "google_news"
+query = 'copyright lawsuit (music OR film OR artist OR author OR photographer)'
+type = "news"
+
+[[source]]
+name = "News: AI and copyright"
+kind = "google_news"
+query = '"Copyright Office" OR (AI training copyright ruling)'
+type = "news"
+
+[[source]]
+name = "News: free speech and the arts"
+kind = "google_news"
+query = '"First Amendment" (artist OR museum OR theater OR film OR "drag show" OR "book ban")'
+type = "news"
+
+# Trade and legal press (filtered by keyword)
+
+[[source]]
+name = "Law360 IP"
+kind = "rss"
+outlet = "Law360"
+url = "https://www.law360.com/ip/rss"
+type = "news"
+filter = true
+
+[[source]]
+name = "Law360 Media & Entertainment"
+kind = "rss"
+outlet = "Law360"
+url = "https://www.law360.com/media/rss"
+type = "news"
+filter = true
+
+[[source]]
+name = "SCOTUSblog"
+kind = "rss"
+url = "https://www.scotusblog.com/feed/"
+type = "news"
+filter = true
+
+[[source]]
+name = "The Art Newspaper"
+kind = "rss"
+url = "https://www.theartnewspaper.com/rss.xml"
+type = "news"
+filter = true
+
+[[source]]
+name = "ARTnews"
+kind = "rss"
+url = "https://www.artnews.com/feed/"
+type = "news"
+filter = true
+
+[[source]]
+name = "Artnet News"
+kind = "rss"
+url = "https://news.artnet.com/feed"
+type = "news"
+filter = true
+
+[[source]]
+name = "The Hollywood Reporter"
+kind = "rss"
+url = "https://www.hollywoodreporter.com/c/business/business-news/feed/"
+type = "news"
+filter = true
+
+[[source]]
+name = "Variety"
+kind = "rss"
+url = "https://variety.com/v/biz/feed/"
+type = "news"
+filter = true
+
+[[source]]
+name = "Deadline"
+kind = "rss"
+url = "https://deadline.com/tag/lawsuit/feed/"
+type = "news"
+filter = true
+
+[[source]]
+name = "Techdirt"
+kind = "rss"
+url = "https://www.techdirt.com/feed/"
+type = "news"
+filter = true
+
+[[source]]
+name = "EFF"
+kind = "rss"
+url = "https://www.eff.org/rss/updates.xml"
+type = "news"
+filter = true
+
+[[source]]
+name = "PEN America"
+kind = "rss"
+url = "https://pen.org/feed/"
+type = "news"
+filter = true
+
+[[source]]
+name = "Plagiarism Today"
+kind = "rss"
+url = "https://www.plagiarismtoday.com/feed/"
+type = "news"
+filter = true
+
+# Email alerts from paid services. Forward alerts (Law360, Bloomberg Law, Politico Pro, Google Alerts)
+# to a mailbox folder and set IMAP_HOST, IMAP_USER, IMAP_PASSWORD in the environment.
+# Only headlines and links are taken, never article text.
+
+[[source]]
+name = "Forwarded alerts"
+kind = "imap"
+folder = "Newsletter"
+type = "news"
+filter = true
+enabled = false

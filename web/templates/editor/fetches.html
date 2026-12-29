@@ -1,0 +1,15 @@
+{% extends "editor/base.html" %}
+{% block title %}Fetches{% endblock %}
+{% block main %}
+<h1>Recent fetches</h1>
+<p class="hint">A fetch runs every morning on its own. Each one checks every source, then sorts new stories. If one stops early, a second one runs that afternoon and picks up where it left off.</p>
+{% if not runs %}
+<p class="empty">No fetches yet.</p>
+{% endif %}
+{% for r in runs %}
+<details class="run">
+  <summary>{{ r.started_at | localtime }}{% if not r.finished_at %} ({{ "still running" if running and loop.first else "stopped early" }}){% endif %}</summary>
+  <pre class="log">{{ r.log or "No output yet." }}</pre>
+</details>
+{% endfor %}
+{% endblock %}

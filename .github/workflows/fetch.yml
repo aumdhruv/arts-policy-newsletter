@@ -1,0 +1,80 @@
+# Pulls new stories every morning and sorts and summarizes them.
+# Also runs when someone clicks "Fetch new items" in the editor.
+name: Fetch stories
+
+on:
+  schedule:
+    - cron: "17 9 * * *"    # early morning in the US; GitHub often starts it a few hours late
+    - cron: "43 19 * * *"   # backup: does nothing if the morning one worked
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: "Re-sort every story the editor hasn't handled yet"
+        type: boolean
+        default: false
+
+# The fetch only needs to save copies of posted issues to this repository.
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75   # safety net only; the fetch stops itself after max_minutes in config.toml
+    steps:
+      - name: Check the database secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "Add a DATABASE_URL secret under Settings, Secrets and variables, Actions."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements-fetch.txt
+            constraints.txt
+
+      - name: Install
+        run: pip install --retries 10 -r requirements-fetch.txt -c constraints.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+
+      - name: Check whether a fetch is due
+        id: check
+        run: echo "due=$(python run.py due)" >> "$GITHUB_OUTPUT"
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      # The summarizer is about 2.5 GB. Keep it between runs so it downloads only once.
+      - uses: actions/cache@v5
+        if: github.event_name != 'schedule' || steps.check.outputs.due != 'false'
+        with:
+          path: models
+          key: summarizer-qwen3-4b-instruct-2507-q4km
+
+      - name: Fetch and sort
+        if: github.event_name != 'schedule' || steps.check.outputs.due != 'false'
+        run: python run.py ${{ inputs.rebuild && 'rebuild' || 'fetch' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          PYTHONUNBUFFERED: "1"   # show progress in the log as it happens
+
+      - name: Save a copy of posted issues
+        continue-on-error: true
+        run: |
+          python run.py archive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A issues
+          git diff --cached --quiet || (git commit -m "Save posted issues" && git pull --rebase && git push)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

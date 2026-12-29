@@ -1,0 +1,18 @@
+{% extends "site/base.html" %}
+{% block main %}
+<p class="lede">{{ cfg.description }}</p>
+
+{% with label = "Your email address" %}{% include "site/signup.html" %}{% endwith %}
+
+<h2>Past issues</h2>
+{% if issues %}
+<p class="note">Each issue is posted here {{ cfg.archive_delay_days }} days after it is sent.</p>
+<ol class="archive" reversed>
+  {% for issue in issues %}
+  <li><a href="{{ url_for('public_issue', number=issue.number) }}">Issue {{ issue.number }}</a> <time datetime="{{ issue.sent_at[:10] }}">{{ issue.sent_at | longdate }}</time></li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="note">Issues are posted here {{ cfg.archive_delay_days }} days after they are sent. The first one will appear here then.</p>
+{% endif %}
+{% endblock %}

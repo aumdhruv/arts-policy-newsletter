@@ -1,0 +1,107 @@
+{% extends "editor/base.html" %}
+{% block title %}{{ dict(tabs)[status] }}{% endblock %}
+{% block main %}
+<div class="tabs">
+  {% for key, label in tabs %}
+  <a href="{{ url_for('queue', status=key) }}" {% if key == status %}aria-current="page"{% endif %}>{{ label }} (<span data-count="{{ key }}">{{ counts.get(key, 0) }}</span>)</a>
+  {% endfor %}
+</div>
+
+<p class="filter">
+  <a href="{{ url_for('queue', status=status) }}" {% if not section %}aria-current="page"{% endif %}>All sections</a>
+  {% for s in cfg.sections %}
+  <a href="{{ url_for('queue', status=status, section=s) }}" {% if s == section %}aria-current="page"{% endif %}>{{ s }} ({{ section_counts.get(s, 0) }})</a>
+  {% endfor %}
+</p>
+
+{% if waiting and status == 'pending' %}
+<p class="hint">{{ waiting }} more {{ "story is" if waiting == 1 else "stories are" }} waiting to be sorted and will show up after the next fetch.</p>
+{% endif %}
+{% if total > stories|length %}
+<p class="hint">Showing the best {{ stories|length }} of {{ total }}. Reload the page to see more as you work through them.</p>
+{% endif %}
+{% if not stories %}
+<p class="empty">Nothing here.</p>
+{% endif %}
+
+<ol class="stories">
+{% for s in stories %}
+<li id="s{{ s.id }}">
+  <form method="post" action="{{ url_for('update_story', story_id=s.id) }}" class="story">
+    <div class="meta">
+      <select name="section" aria-label="Section">
+        {% if s.section not in cfg.sections %}<option value="">Pick a section</option>{% endif %}
+        {% for name in cfg.sections %}<option {% if name == s.section %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+      <span>{{ s.published | longdate }}</span>
+      {% if s.relevance is not none %}<span title="How well the sorter thinks it fits, 0 to 3">Fit {{ s.relevance }}</span>{% endif %}
+      {% if s.sort_status == 'keyword' %}<span>Section guessed from keywords</span>{% endif %}
+      <span class="saved" role="status"></span>
+    </div>
+    <label class="visually-hidden" for="h{{ s.id }}">Headline</label>
+    <input id="h{{ s.id }}" class="headline" name="headline" value="{{ s.headline }}">
+    <label class="visually-hidden" for="t{{ s.id }}">Summary</label>
+    <textarea id="t{{ s.id }}" name="summary" rows="2" placeholder="Summary">{{ s.summary }}</textarea>
+    <p class="links">
+      {% for l in s.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.outlet }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    <div class="actions">
+      {% if status != 'pending' %}<button name="status" value="pending">Back to queue</button>{% endif %}
+      <button name="status" value="approved" class="primary">Approve</button>
+      {% if status != 'held' %}<button name="status" value="held">Hold</button>{% endif %}
+      {% if status != 'rejected' %}<button name="status" value="rejected">Reject</button>{% endif %}
+    </div>
+  </form>
+</li>
+{% endfor %}
+</ol>
+
+<script>
+// Edits save on their own. Approve, Hold and Reject save in the background and take the story off the list.
+const here = {{ status | tojson }};
+const bump = (key, by) => document.querySelectorAll(`[data-count="${key}"]`).forEach(el => el.textContent = Math.max(0, +el.textContent + by));
+
+async function send(form, status) {
+  const data = new FormData(form);
+  if (status) data.append('status', status);
+  try {
+    const response = await fetch(form.action, { method: 'POST', body: data, headers: { 'X-Requested-With': 'fetch' } });
+    const result = await response.json();
+    return result.ok ? '' : result.error;
+  } catch {
+    return "That didn't save. Check your internet connection and try again.";
+  }
+}
+
+document.querySelectorAll('form.story').forEach(form => {
+  const note = form.querySelector('.saved');
+  const show = (text, bad) => { note.textContent = text; note.classList.toggle('error', !!bad); };
+  let unsaved = false;
+
+  form.addEventListener('input', () => { unsaved = true; show(''); });
+  form.addEventListener('change', async () => {
+    const problem = await send(form);
+    unsaved = !!problem;
+    show(problem || 'Saved', problem);
+  });
+  // Enter in the headline would press Approve, so it only saves the edit.
+  form.querySelector('.headline').addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); event.target.blur(); }
+  });
+  window.addEventListener('beforeunload', event => { if (unsaved && form.isConnected) event.preventDefault(); });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const buttons = form.querySelectorAll('button');
+    const status = event.submitter.value;
+    buttons.forEach(b => b.disabled = true);
+    const problem = await send(form, status);
+    buttons.forEach(b => b.disabled = false);
+    if (problem) return show(problem, true);
+    bump(here, -1);
+    bump(status, 1);
+    form.closest('li').remove();
+  });
+});
+</script>
+{% endblock %}

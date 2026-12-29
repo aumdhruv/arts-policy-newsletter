@@ -1,0 +1,43 @@
+{% extends "editor/base.html" %}
+{% block title %}Issue {{ issue.number }}{% endblock %}
+{% block main %}
+<h1>{{ issue.subject }}</h1>
+{% if not has_draft %}
+<p>This issue is saved, but the email draft didn't reach Buttondown. Try again. If it keeps failing, message Aum.</p>
+<form method="post" action="{{ url_for('retry_draft', number=issue.number) }}"><button class="primary">Create the draft again</button></form>
+{% elif sent %}
+<p>This issue has been sent.</p>
+{% elif sent is none %}
+<p>Buttondown isn't answering right now, so we can't tell whether this issue has been sent. Reload the page in a few minutes.</p>
+{% else %}
+<p>This issue is saved but not sent yet. Read it over below, then send it.</p>
+<div class="row-actions send">
+  <form method="post" action="{{ url_for('send_now', number=issue.number) }}" id="send"><button class="primary">Send to all subscribers</button></form>
+  {% if can_undo %}<form method="post" action="{{ url_for('undo_issue', number=issue.number) }}"><button>Undo and make changes</button></form>{% endif %}
+</div>
+<script>
+document.getElementById('send').addEventListener('submit', event => {
+  if (!confirm("Email this issue to every subscriber now? You can't take it back.")) return event.preventDefault();
+  const button = event.target.querySelector('button');
+  button.disabled = true;
+  button.textContent = 'Sending...';
+});
+</script>
+{% endif %}
+
+<div class="preview">
+  {% if issue.intro %}<p>{{ issue.intro }}</p>{% endif %}
+  {% for sec in issue.sections %}
+  <h2>{{ sec.name }}</h2>
+  {% for s in sec.stories %}
+  <p><strong>{{ s.headline | headline_end }}</strong> {{ s.summary }}
+    {% for l in s.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.outlet }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endfor %}
+  {% endfor %}
+</div>
+
+<details class="run">
+  <summary>Email text to copy</summary>
+  <textarea rows="16" readonly aria-label="Email text">{{ markdown }}</textarea>
+</details>
+{% endblock %}

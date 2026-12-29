@@ -1,0 +1,6 @@
+# What the daily fetch needs (installed by GitHub Actions), on top of the website's packages.
+-r requirements.txt
+feedparser>=6.0
+llama-cpp-python>=0.3.16
+trafilatura>=2.0
+googlenewsdecoder>=0.1.7

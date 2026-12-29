@@ -1,0 +1,55 @@
+{% extends "editor/base.html" %}
+{% block title %}Issue {{ number }}{% endblock %}
+{% block main %}
+<h1>Issue {{ number }}</h1>
+
+{% if not sections %}
+<p class="empty">No approved stories yet. Approve stories in the queue and they will show up here.</p>
+{% else %}
+
+{% for sec in sections %}
+<section class="draft">
+  <h2>{{ sec.name }}</h2>
+  {% for s in sec.stories %}
+  <div class="draft-story" id="s{{ s.id }}">
+    <p><strong>{{ s.headline | headline_end }}</strong> {{ s.summary }}
+      {% for l in s.links %}<a href="{{ l.url }}" target="_blank" rel="noopener">{{ l.outlet }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    </p>
+    <div class="row-actions">
+      <form method="post" action="{{ url_for('move', story_id=s.id, direction='up') }}"><button {% if loop.first %}disabled{% endif %}>Up</button></form>
+      <form method="post" action="{{ url_for('move', story_id=s.id, direction='down') }}"><button {% if loop.last %}disabled{% endif %}>Down</button></form>
+      <form method="post" action="{{ url_for('update_story', story_id=s.id) }}"><button name="status" value="pending">Remove</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+
+<form method="post" action="{{ url_for('finalize_issue') }}" class="finalize" id="finalize">
+  <label for="subject">Subject line</label>
+  <input id="subject" name="subject" required value="{{ cfg.name }}, {{ today }}">
+  <label for="intro">Opening note (optional)</label>
+  <textarea id="intro" name="intro" rows="3"></textarea>
+  <p class="hint">Saving doesn't email anyone. You get to read the whole issue first, then send it or undo.</p>
+  <button type="submit" class="primary">Save issue {{ number }}</button>
+</form>
+
+<script>
+// Keep the subject and note if the page reloads, which moving a story does.
+const form = document.getElementById('finalize');
+for (const name of ['subject', 'intro']) {
+  const key = 'issue-{{ number }}-' + name;
+  try {
+    if (localStorage.getItem(key) !== null) form[name].value = localStorage.getItem(key);
+    form[name].addEventListener('input', () => localStorage.setItem(key, form[name].value));
+  } catch {}
+}
+form.addEventListener('submit', event => {
+  const button = form.querySelector('button');
+  button.disabled = true;
+  button.textContent = 'Saving...';
+});
+window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+</script>
+{% endif %}
+{% endblock %}

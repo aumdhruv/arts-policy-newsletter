@@ -1,0 +1,11 @@
+{% if cfg.email.buttondown_username %}
+<form class="signup" method="post"
+      action="https://buttondown.com/api/emails/embed-subscribe/{{ cfg.email.buttondown_username }}">
+  <label for="email">{{ label }}</label>
+  <div class="field">
+    <input id="email" type="email" name="email" autocomplete="email" required placeholder="you@example.com">
+    <input type="hidden" name="embed" value="1">
+    <button type="submit">Subscribe</button>
+  </div>
+</form>
+{% endif %}

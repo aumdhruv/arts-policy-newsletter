@@ -1,0 +1,20 @@
+{% extends "editor/base.html" %}
+{% block title %}Sent{% endblock %}
+{% block main %}
+<h1>Sent issues</h1>
+{% if not issues %}
+<p class="empty">No issues saved yet.</p>
+{% else %}
+<table class="sent">
+  <thead><tr><th>Issue</th><th>Subject</th><th>Saved</th><th>Email</th><th>Stories</th><th>On the site from</th></tr></thead>
+  <tbody>
+  {% for i in issues %}
+  <tr><td>{{ i.number }}</td><td><a href="{{ url_for('saved_issue', number=i.number) }}">{{ i.subject }}</a></td><td>{{ i.sent_at | longdate }}</td><td>{{ i.state }}</td><td>{{ i.stories }}</td><td>{% if i.on_site %}<a href="/issues/{{ i.number }}/">On the site</a>{% else %}{{ i.public_on | longdate }}
+    <form method="post" action="/editor/sent/{{ i.number }}/post" class="inline" onsubmit="return confirm('Put issue {{ i.number }} on the public site now?')"><button>Post now</button></form>{% endif %}
+    {% if i.can_undo %}<form method="post" action="{{ url_for('undo_issue', number=i.number) }}" class="inline" onsubmit="return confirm('Undo issue {{ i.number }}? Its stories go back to Next issue and the Buttondown draft is deleted.')"><button>Undo</button></form>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="hint">Subscriber counts, opens and clicks are in Buttondown. Issues go on the website by themselves on the date shown, as long as the email was sent.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ cfg.name }}{% endblock %}</title>
+<meta name="description" content="{{ cfg.description }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="florals" aria-hidden="true"></div>
+<header class="masthead">
+  <a href="{{ url_for('home') }}">{{ cfg.name }}</a>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer>
+  {% if cfg.contact_email %}<p>Tips and corrections: <a href="mailto:{{ cfg.contact_email }}">{{ cfg.contact_email }}</a></p>{% endif %}
+  <p class="credit">Site by Aum Dhruv</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,48 @@
+# Newsletter settings. Everything the site, editor and pipeline need lives here.
+
+name = "Arts Policy Roundup"
+description = "A free newsletter on arts and entertainment law and policy, sent every two weeks. Each issue lists court cases, funding decisions, free speech disputes, copyright news and artist visa changes, with links to the sources."
+site_url = "https://arts-policy-roundup.vercel.app"
+contact_email = ""
+
+# Times in the editor are shown in this time zone.
+timezone = "America/New_York"
+
+# Issues appear on the public site this many days after they are sent.
+archive_delay_days = 30
+
+# How far back the queue looks when fetching (a little over one cycle).
+lookback_days = 16
+
+# Outlets whose links go first when a story lists several. Each issue shows three links a story.
+preferred_outlets = [
+  "Associated Press", "AP News", "Reuters", "The New York Times", "The Washington Post", "The Wall Street Journal",
+  "Los Angeles Times", "Bloomberg", "NPR", "BBC", "The Guardian", "Politico", "Axios", "CNN", "NBC News", "CBS News",
+  "ABC News", "Courthouse News", "Law360", "SCOTUSblog", "Billboard", "Variety", "The Hollywood Reporter",
+  "Deadline", "Rolling Stone", "Pitchfork", "Music Business Worldwide", "The Art Newspaper", "ARTnews",
+  "Artnet News", "Hyperallergic", "Publishers Weekly", "Techdirt", "EFF", "PEN America", "Plagiarism Today",
+]
+
+# Sections, in the order they appear in an issue.
+sections = ["Courts", "Copyright", "Free Speech", "Funding", "Visas"]
+
+[section_help]
+Courts = "Lawsuits, rulings, appeals and settlements involving artists, studios, labels, museums, publishers or arts groups, unless the case is mainly about copyright or speech."
+Copyright = "Copyright, trademark and right of publicity: lawsuits, Copyright Office actions, AI training and licensing disputes, bills."
+"Free Speech" = "Censorship, book and performance bans, First Amendment cases, government pressure on artists, media or cultural institutions."
+Funding = "NEA, NEH, IMLS, CPB, state and city arts budgets, grants, cuts, tax policy affecting arts organizations."
+Visas = "O-1, P-1 and other visas for performers and artists, fees, processing changes, travel and touring rules."
+
+[summarizer]
+# Qwen3 4B Instruct, open source (Apache 2.0). It runs on the machine doing the fetch.
+download = "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+file = "models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+# Most stories sorted in one run; the rest wait for the next run.
+max_per_run = 300
+# The whole fetch stops after this many minutes and the rest waits for the next run.
+max_minutes = 45
+
+[email]
+# Buttondown handles the subscriber list, sending, unsubscribes and open/click stats.
+# Put your Buttondown username here; the API key goes in the BUTTONDOWN_API_KEY environment variable.
+buttondown_username = "artspolicyroundup"

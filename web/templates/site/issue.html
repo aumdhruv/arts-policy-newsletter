@@ -1,0 +1,23 @@
+{% extends "site/base.html" %}
+{% block title %}Issue {{ issue.number }} | {{ cfg.name }}{% endblock %}
+{% block body_class %}page{% endblock %}
+{% block main %}
+<article class="issue">
+  <h1>Issue {{ issue.number }}</h1>
+  <p class="dateline">Sent <time datetime="{{ issue.sent_at[:10] }}">{{ issue.sent_at | longdate }}</time></p>
+
+  {% if issue.intro %}<p>{{ issue.intro }}</p>{% endif %}
+
+  {% for sec in issue.sections %}
+  <h2>{{ sec.name }}</h2>
+  {% for s in sec.stories %}
+  <p><strong>{{ s.headline | headline_end }}</strong> {{ s.summary }}
+    {% for l in s.links %}<a href="{{ l.url }}">{{ l.outlet }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endfor %}
+  {% endfor %}
+</article>
+
+{% with label = "Get new issues by email when they go out" %}{% include "site/signup.html" %}{% endwith %}
+
+<p class="back"><a href="{{ url_for('home') }}">All issues</a></p>
+{% endblock %}
